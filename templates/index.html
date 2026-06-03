@@ -2,7 +2,8 @@
 <html>
 
 <head>
-    <title>Thembelihle | Portfolio</title>
+    <title>Thembelihle | AI Portfolio</title>
+
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
@@ -12,7 +13,7 @@
 <section class="hero">
     <h1>Hi, I'm Thembelihle 👋</h1>
     <p>Aspiring AI & Machine Learning Developer</p>
-    <a href="#projects">View My Projects</a>
+    <a href="#chatbot">Try My AI Chatbot</a>
 </section>
 
 <!-- ABOUT -->
@@ -20,23 +21,37 @@
     <h2>About Me</h2>
     <p>
         I build AI and machine learning projects using Python, Flask, and data science tools.
-        I am passionate about solving real-world problems with AI.
+        I love creating intelligent systems that solve real-world problems.
     </p>
 </section>
 
 <!-- PROJECTS -->
-<section id="projects" class="projects">
+<section class="projects">
     <h2>Projects</h2>
 
     <div class="card">
         <h3>AI Chatbot 🤖</h3>
-        <p>A machine learning chatbot that answers career questions.</p>
+        <p>ML-powered chatbot that answers career and AI questions.</p>
     </div>
 
     <div class="card">
         <h3>House Price Prediction 🏠</h3>
-        <p>ML model that predicts house prices based on features.</p>
+        <p>Machine learning model that predicts house prices.</p>
     </div>
+</section>
+
+<!-- CHATBOT SECTION -->
+<section id="chatbot" class="chat-section">
+
+    <h2>AI Chatbot Demo 🤖</h2>
+
+    <div class="chat-box" id="chat-box"></div>
+
+    <div class="input-area">
+        <input type="text" id="user-input" placeholder="Ask me something...">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
 </section>
 
 <!-- FOOTER -->
@@ -44,6 +59,79 @@
     <p>© 2026 Thembelihle | Built with Python & AI</p>
 </footer>
 
-</body>
+<script>
+async function sendMessage() {
 
+    const input = document.getElementById("user-input");
+    const message = input.value.trim();
+
+    if (message === "") return;
+
+    const chatBox = document.getElementById("chat-box");
+
+    // User message
+    chatBox.innerHTML += `
+        <div class="msg user">
+            ${message}
+        </div>
+    `;
+
+    input.value = "";
+
+    // Typing indicator
+    const typing = document.createElement("div");
+    typing.className = "msg bot";
+    typing.innerHTML = "Typing...";
+    chatBox.appendChild(typing);
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    try {
+
+        const response = await fetch("/get_response", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ message })
+        });
+
+        const data = await response.json();
+
+        setTimeout(() => {
+
+            typing.remove();
+
+            chatBox.innerHTML += `
+                <div class="msg bot">
+                    ${data.response}
+                </div>
+            `;
+
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+        }, 1000);
+
+    } catch (error) {
+
+        typing.remove();
+
+        chatBox.innerHTML += `
+            <div class="msg bot">
+                Error: server not responding
+            </div>
+        `;
+    }
+}
+
+// Enter key support
+document.getElementById("user-input")
+.addEventListener("keypress", function(e) {
+    if (e.key === "Enter") {
+        sendMessage();
+    }
+});
+</script>
+
+</body>
 </html>
